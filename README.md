@@ -39,7 +39,7 @@ Open `.env` and substitute your keys. The file is in `.gitignore` and will never
 
 | Variable | Where to get it | Required for | Cost |
 |---|---|---|---|
-| `COINBASE_API_KEY` | [coinbase.com/settings/api](https://www.coinbase.com/settings/api) | Phase 1 — BTC data | Free |
+| `COINBASE_API_KEY` | [cloud.coinbase.com/access/api](https://cloud.coinbase.com/access/api) | Phase 1 — BTC data | Free |
 | `COINBASE_API_SECRET` | Same page | Phase 1 — BTC data | Free |
 | `ALPACA_API_KEY` | [alpaca.markets](https://alpaca.markets) | Phase 1 — TSLA data | Free |
 | `ALPACA_SECRET_KEY` | Same page | Phase 1 — TSLA data | Free |
@@ -47,7 +47,7 @@ Open `.env` and substitute your keys. The file is in `.gitignore` and will never
 
 Phase 4 (TradingView) doesn't need an env var — the Slack webhook URL is configured directly in the TradingView alert UI, not stored in `.env`.
 
-**Coinbase note:** API keys use the Advanced Trade format: `organizations/<org-id>/apiKeys/<key-id>`. The secret is an EC private key beginning with `-----BEGIN EC PRIVATE KEY-----`.
+**Coinbase note:** Keys are CDP (Coinbase Developer Platform) keys — generate them at `cloud.coinbase.com/access/api`, **not** the old `coinbase.com/settings/api`. `COINBASE_API_KEY` is the full key name (`organizations/<org-id>/apiKeys/<key-id>`); `COINBASE_API_SECRET` is the PEM EC private key (`-----BEGIN EC PRIVATE KEY-----...`). CCXT detects this format automatically and signs requests with ES256 JWT — no extra configuration needed.
 
 **Alpaca note:** Use the paper trading keys (not live). The key format is `PKXXXXXXXXXXXXXXXXXXXXXXXX`.
 
