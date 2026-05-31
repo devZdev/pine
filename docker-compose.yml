@@ -1,17 +1,58 @@
+name: pine
+
 services:
   regime-api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
       - "8000:8000"
     volumes:
-      - ./data:/app/data          # mounts local data/raw into container
-      - huggingface_cache:/root/.cache/huggingface   # persists model cache
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
     env_file: .env
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
       timeout: 10s
+      start_period: 120s
       retries: 3
+    networks:
+      - pine-net
+
+  pipeline-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    volumes:
+      - ./data:/app/data                           # pipeline writes parquet here
+      - ./backtest/results:/app/backtest/results   # backtest writes CSVs here
+    env_file: .env
+    networks:
+      - pine-net
+
+  control-ui:
+    build:
+      context: ./control_ui
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/workspace/data:ro                          # read parquet file sizes
+      - ./backtest/results:/workspace/backtest/results:ro  # read backtest results
+    env_file: .env
+    environment:
+      REGIME_API_URL: http://regime-api:8000
+      PIPELINE_RUNNER_URL: http://pipeline-runner:8001
+      PROJECT_DIR: /workspace
+    depends_on:
+      - regime-api
+      - pipeline-runner
+    networks:
+      - pine-net
+
+networks:
+  pine-net:
+    driver: bridge
 
 volumes:
-  huggingface_cache:
+  hf_cache:
