@@ -1,0 +1,21 @@
+# Pipeline runner — has all data/backtest deps; no torch/Chronos
+FROM python:3.11-slim
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc g++ curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Lean requirements — pipeline/backtest deps only, no torch/chronos
+COPY requirements.runner.txt ./
+RUN pip install --no-cache-dir -r requirements.runner.txt
+
+# Pipeline source
+COPY main.py main_backtest.py runner.py runner_api.py ./
+COPY pipeline/ ./pipeline/
+COPY backtest/ ./backtest/
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+EXPOSE 8001
+
+CMD ["uvicorn", "runner_api:app", "--host", "0.0.0.0", "--port", "8001"]
